@@ -178,6 +178,8 @@ app.layout = html.Div(
         Output("bar-chart", "figure"),
         Output("box-plot", "figure"),
         Output("wr-description-box", "children"),
+        Output("color-pie-chart", "figure"),
+        Output("iwd-bar-chart", "figure"),
     ],
     [
         Input("card-search-dropdown", "value"),
