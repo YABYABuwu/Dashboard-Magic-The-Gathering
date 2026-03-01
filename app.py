@@ -23,6 +23,8 @@ def load_and_clean_data():
         if col in df.columns:
             df[col] = df[col].astype(str).str.replace("%", "").replace("nan", "0")
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    df["IWD"] = df["IWD"].astype(str).str.replace("pp", "")
+    df["IWD"] = pd.to_numeric(df["IWD"], errors="coerce").fillna(0)
 
     df["Color"] = df["Color"].fillna("Colorless")
     return df, wr_metrics, count_mapping
