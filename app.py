@@ -156,7 +156,7 @@ app.layout = html.Div(
                 ),
                 html.Div(
                     [dcc.Graph(id="color-pie-chart")],
-                    style={"width": "34%", "display": "inline-block", "float": "right"},
+                    style={"width": "35%", "display": "inline-block", "float": "right"},
                 ),
             ],
             style={"marginTop": "20px"},
@@ -251,7 +251,7 @@ def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color
 
     # 5. กราฟ Impact (IWD Bar) - กราฟที่เพิ่มใหม่!
     fig_iwd = px.bar(
-        filtered_df.nlargest(10, "IWD"),
+        filtered_df.nlargest(15, "IWD"),
         x="IWD",
         y="Name",
         orientation="h",
