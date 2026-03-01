@@ -239,6 +239,15 @@ def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color
         title=f"ความน่าเชื่อถือ: {selected_wr} เทียบกับ จำนวนครั้งที่พบ ({count_col})",
         labels={count_col: "จำนวนตาที่พบการ์ด (Sample Size)", selected_wr: "Win Rate (%)"},
     )
+    if searched_card and searched_card in filtered_df["Name"].values:
+        target = filtered_df[filtered_df["Name"] == searched_card]
+        fig_sample.add_scatter(
+            x=target[count_col],
+            y=target[selected_wr],
+            mode="markers",
+            marker=dict(color="red", size=20, symbol="star"),
+            name="Selected Card",
+        )
     # เพิ่มเส้นค่าเฉลี่ย Win Rate
     avg_wr = filtered_df[selected_wr].mean()
     fig_sample.add_hline(
