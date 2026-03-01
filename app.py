@@ -141,6 +141,7 @@ app.layout = html.Div(
     ],
 )
 
+
 @app.callback(
     [
         Output("sample-size-plot", "figure"),
@@ -154,3 +155,52 @@ app.layout = html.Div(
         Input("color-checklist", "value"),
     ],
 )
+def update_dashboard(selected_wr, selected_rarity, selected_color):
+    filtered_df = df[
+        df["Rarity"].isin(selected_rarity) & df["Color"].isin(selected_color)
+    ]
+
+    # หาคอลัมน์ "จำนวนตา" ที่คู่กับ WR ที่เลือก
+    count_col = count_mapping[selected_wr]
+
+    # 1. กราฟเปรียบเทียบ WR vs ตาที่เล่น (The "Reliability" Plot)
+    fig_sample = px.scatter(
+        filtered_df,
+        x=count_col,
+        y=selected_wr,
+        color="Rarity",
+        hover_name="Name",
+        size=count_col,
+        title=f"ความน่าเชื่อถือ: {selected_wr} เทียบกับ จำนวนครั้งที่พบ ({count_col})",
+        labels={count_col: "จำนวนตาที่พบการ์ด (Sample Size)", selected_wr: "Win Rate (%)"},
+    )
+    # เพิ่มเส้นค่าเฉลี่ย Win Rate
+    avg_wr = filtered_df[selected_wr].mean()
+    fig_sample.add_hline(
+        y=avg_wr,
+        line_dash="dash",
+        annotation_text=f"Average {selected_wr}: {avg_wr:.2f}%",
+    )
+
+    # 2. Bar Chart
+    top_10 = filtered_df.nlargest(10, selected_wr)
+    fig_bar = px.bar(
+        top_10,
+        x=selected_wr,
+        y="Name",
+        orientation="h",
+        title=f"Top 10 การ์ดที่ {selected_wr} สูงสุด",
+        color=selected_wr,
+    )
+    fig_bar.update_layout(yaxis={"categoryorder": "total ascending"})
+
+    # 3. Box Plot
+    fig_box = px.box(
+        filtered_df,
+        x="Rarity",
+        y=selected_wr,
+        color="Rarity",
+        title=f"การกระจายตัวของ {selected_wr}",
+    )
+
+    return fig_sample, fig_bar, fig_box, wr_descriptions[selected_wr]
