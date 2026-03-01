@@ -204,3 +204,7 @@ def update_dashboard(selected_wr, selected_rarity, selected_color):
     )
 
     return fig_sample, fig_bar, fig_box, wr_descriptions[selected_wr]
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
