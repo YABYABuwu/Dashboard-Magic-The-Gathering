@@ -140,3 +140,17 @@ app.layout = html.Div(
         ),
     ],
 )
+
+@app.callback(
+    [
+        Output("sample-size-plot", "figure"),
+        Output("bar-chart", "figure"),
+        Output("box-plot", "figure"),
+        Output("wr-description-box", "children"),
+    ],
+    [
+        Input("wr-type-dropdown", "value"),
+        Input("rarity-dropdown", "value"),
+        Input("color-checklist", "value"),
+    ],
+)
