@@ -161,11 +161,12 @@ app.layout = html.Div(
                     style={"width": "49%", "display": "inline-block"},
                 ),
                 html.Div(
-                    [dcc.Graph(id="box-plot")],
+                    [dcc.Graph(id="iwd-bar-chart")],
                     style={"width": "49%", "display": "inline-block", "float": "right"},
                 ),
             ]
         ),
+        html.Div([dcc.Graph(id="box-plot")], style={"marginTop": "20px"}),
     ],
 )
 
