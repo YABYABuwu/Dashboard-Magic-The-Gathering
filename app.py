@@ -26,3 +26,14 @@ def load_and_clean_data():
 
     df["Color"] = df["Color"].fillna("Colorless")
     return df, wr_metrics, count_mapping
+
+
+df, wr_metrics, count_mapping = load_and_clean_data()
+
+wr_descriptions = {
+    "GP WR": "อัตราการชนะเมื่อมีชื่อการ์ดใน Deck",
+    "OH WR": "อัตราการชนะเมื่ออยู่บนมือเริ่มแรก",
+    "GD WR": "อัตราการชนะเมื่อจั่วได้ระหว่างเกม",
+    "GIH WR": "อัตราการชนะเมื่อเห็นบนมือ (แม่นยำที่สุด)",
+    "GNS WR": "อัตราการชนะเมื่ออยู่ใน Deck แต่ไม่ถูกจั่วขึ้นมา",
+}
