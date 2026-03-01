@@ -250,16 +250,45 @@ def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color
     fig_bar.update_layout(yaxis={"categoryorder": "total ascending"})
 
     # 5. กราฟ Impact (IWD Bar) - กราฟที่เพิ่มใหม่!
+    # --- ภายในฟังก์ชัน update_dashboard ---
+
+    # 5. กราฟ Impact (IWD Bar) - แบบแนวตั้ง
     fig_iwd = px.bar(
         filtered_df.nlargest(15, "IWD"),
-        x="IWD",
-        y="Name",
-        orientation="h",
-        title="Top 10 Impact (IWD)",
+        x="Name",
+        y="IWD",
+        title="Top 15 Impact (IWD)",
         color="IWD",
         color_continuous_scale="Viridis",
     )
-    fig_iwd.update_layout(yaxis={"categoryorder": "total ascending"})
+
+    # เพิ่มการตั้งค่าให้ชื่อการ์ดเอียง (Tick angle) เพื่อไม่ให้ชื่อเบียดกัน
+    fig_iwd.update_layout(
+        xaxis={
+            "categoryorder": "total descending",
+            "tickangle": 45,  # เอียงชื่อการ์ด 45 องศา
+        },
+        margin=dict(b=100),  # เพิ่มพื้นที่ด้านล่างสำหรับชื่อที่เอียง
+    )  # --- ภายในฟังก์ชัน update_dashboard ---
+
+    # 5. กราฟ Impact (IWD Bar) - แบบแนวตั้ง
+    fig_iwd = px.bar(
+        filtered_df.nlargest(15, "IWD"),
+        x="Name",
+        y="IWD",
+        title="Top 15 Impact (IWD)",
+        color="IWD",
+        color_continuous_scale="Viridis",
+    )
+
+    # เพิ่มการตั้งค่าให้ชื่อการ์ดเอียง (Tick angle) เพื่อไม่ให้ชื่อเบียดกัน
+    fig_iwd.update_layout(
+        xaxis={
+            "categoryorder": "total descending",
+            "tickangle": 45,  # เอียงชื่อการ์ด 45 องศา
+        },
+        margin=dict(b=100),  # เพิ่มพื้นที่ด้านล่างสำหรับชื่อที่เอียง
+    )
 
     # 6. กราฟ Distribution (Box)
     fig_box = px.box(
