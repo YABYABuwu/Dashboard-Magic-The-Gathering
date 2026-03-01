@@ -3,9 +3,9 @@ from dash import dcc, html
 from dash.dependencies import Input, Output
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 
 
+# --- 1. เตรียมข้อมูล ---
 def load_and_clean_data():
     df = pd.read_csv("MTG-OTJ-draft-card-ratings-2024-05-25.csv")
     df.columns = df.columns.str.strip()
@@ -23,6 +23,8 @@ def load_and_clean_data():
         if col in df.columns:
             df[col] = df[col].astype(str).str.replace("%", "").replace("nan", "0")
             df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+
+    # เพิ่มตรงนี้: Clean IWD (ตัด pp ออก)
     df["IWD"] = df["IWD"].astype(str).str.replace("pp", "")
     df["IWD"] = pd.to_numeric(df["IWD"], errors="coerce").fillna(0)
 
@@ -42,46 +44,44 @@ wr_descriptions = {
 
 app = dash.Dash(__name__)
 
+# --- 2. หน้าจอ Dashboard (Layout) ---
 app.layout = html.Div(
-    style={"fontFamily": "Sarabun, sans-serif", "padding": "20px"},
+    style={
+        "fontFamily": "Sarabun, sans-serif",
+        "padding": "20px",
+        "backgroundColor": "#f0f2f5",
+    },
     children=[
         html.H1(
-            "MTG OTJ: Win Rate vs Game Count Analysis", style={"textAlign": "center"}
+            "📊 MTG OTJ Pro Analytics Dashboard",
+            style={"textAlign": "center", "color": "#1a2a6c"},
         ),
-        # ส่วนค้นหาการ์ดรายใบ (ฟีเจอร์ใหม่!)
+        # ส่วนค้นหา
         html.Div(
             [
-                html.Label(
-                    "🔍 ค้นหาการ์ดที่ต้องการดูรายละเอียด:",
-                    style={"fontWeight": "bold", "fontSize": "18px"},
-                ),
+                html.Label("🔍 ค้นหาการ์ดรายใบ:"),
                 dcc.Dropdown(
                     id="card-search-dropdown",
                     options=[
-                        {"label": name, "value": name}
-                        for name in df["Name"].sort_values()
+                        {"label": n, "value": n} for n in df["Name"].sort_values()
                     ],
                     placeholder="พิมพ์ชื่อการ์ด...",
-                    style={"marginTop": "10px"},
                 ),
-                html.Div(id="card-detail-display", style={"marginTop": "15px"}),
+                html.Div(id="card-detail-display", style={"marginTop": "10px"}),
             ],
             style={
                 "padding": "20px",
                 "backgroundColor": "white",
                 "borderRadius": "10px",
                 "marginBottom": "20px",
-                "boxShadow": "0px 4px 6px rgba(0,0,0,0.1)",
             },
         ),
-        # ส่วน Filter
+        # ส่วนตัวกรอง (Filters)
         html.Div(
             [
                 html.Div(
                     [
-                        html.Label(
-                            "1. เลือกประเภท Win Rate:", style={"fontWeight": "bold"}
-                        ),
+                        html.Label("เลือก Win Rate Metric:"),
                         dcc.Dropdown(
                             id="wr-type-dropdown",
                             options=[{"label": i, "value": i} for i in wr_metrics],
@@ -91,10 +91,9 @@ app.layout = html.Div(
                         html.Div(
                             id="wr-description-box",
                             style={
-                                "marginTop": "10px",
-                                "padding": "10px",
-                                "backgroundColor": "#e8f4f8",
-                                "borderLeft": "5px solid #2980b9",
+                                "fontSize": "12px",
+                                "marginTop": "5px",
+                                "color": "#555",
                             },
                         ),
                     ],
@@ -106,7 +105,7 @@ app.layout = html.Div(
                 ),
                 html.Div(
                     [
-                        html.Label("2. เลือกระดับความหายาก (Rarity):"),
+                        html.Label("ระดับความหายาก (Rarity):"),
                         dcc.Dropdown(
                             id="rarity-dropdown",
                             options=[
@@ -124,7 +123,7 @@ app.layout = html.Div(
                 ),
                 html.Div(
                     [
-                        html.Label("3. เลือกสีการ์ด (Color):"),
+                        html.Label("สีการ์ด (Color):"),
                         dcc.Checklist(
                             id="color-checklist",
                             options=[
@@ -142,18 +141,27 @@ app.layout = html.Div(
                 ),
             ],
             style={
-                "backgroundColor": "#f9f9f9",
-                "padding": "15px",
+                "backgroundColor": "white",
+                "padding": "10px",
                 "borderRadius": "10px",
+                "display": "flex",
             },
         ),
-        # กราฟเปรียบเทียบ Win Rate vs ตาที่เล่น (ตัวชี้วัดความแม่นยำ)
+        # แถวกราฟที่ 1: Reliability & Color Pie
         html.Div(
             [
-                dcc.Graph(id="sample-size-plot"),
+                html.Div(
+                    [dcc.Graph(id="sample-size-plot")],
+                    style={"width": "65%", "display": "inline-block"},
+                ),
+                html.Div(
+                    [dcc.Graph(id="color-pie-chart")],
+                    style={"width": "34%", "display": "inline-block", "float": "right"},
+                ),
             ],
-            style={"padding": "20px 0"},
+            style={"marginTop": "20px"},
         ),
+        # แถวกราฟที่ 2: Top 10 Win Rate & Top 10 IWD (Impact)
         html.Div(
             [
                 html.Div(
@@ -164,22 +172,25 @@ app.layout = html.Div(
                     [dcc.Graph(id="iwd-bar-chart")],
                     style={"width": "49%", "display": "inline-block", "float": "right"},
                 ),
-            ]
+            ],
+            style={"marginTop": "20px"},
         ),
+        # แถวกราฟที่ 3: Box Plot (Distribution)
         html.Div([dcc.Graph(id="box-plot")], style={"marginTop": "20px"}),
     ],
 )
 
 
+# --- 3. ส่วนควบคุม (Callbacks) ---
 @app.callback(
     [
         Output("card-detail-display", "children"),
         Output("sample-size-plot", "figure"),
+        Output("color-pie-chart", "figure"),
         Output("bar-chart", "figure"),
+        Output("iwd-bar-chart", "figure"),
         Output("box-plot", "figure"),
         Output("wr-description-box", "children"),
-        Output("color-pie-chart", "figure"),
-        Output("iwd-bar-chart", "figure"),
     ],
     [
         Input("card-search-dropdown", "value"),
@@ -192,48 +203,17 @@ def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color
     filtered_df = df[
         df["Rarity"].isin(selected_rarity) & df["Color"].isin(selected_color)
     ]
-
-    # หาคอลัมน์ "จำนวนตา" ที่คู่กับ WR ที่เลือก
     count_col = count_mapping[selected_wr]
-    card_info = html.Div("กรุณาเลือกหรือค้นหาชื่อการ์ดเพื่อดูข้อมูลรายใบ", style={"color": "gray"})
+
+    # 1. ข้อมูลรายใบ
+    card_info = "เลือกการ์ดเพื่อดูสถิติเจาะลึก"
     if searched_card:
-        card_data = df[df["Name"] == searched_card].iloc[0]
-        card_info = html.Div(
-            [
-                html.H3(
-                    f"📊 รายละเอียด: {card_data['Name']}",
-                    style={"margin": "0", "color": "#2c3e50"},
-                ),
-                html.Div(
-                    [
-                        html.P(
-                            f"Rarity: {card_data['Rarity']} | Color: {card_data['Color']}",
-                            style={"display": "inline-block", "marginRight": "20px"},
-                        ),
-                        html.P(
-                            f"Win Rate ({selected_wr}): {card_data[selected_wr]}%",
-                            style={
-                                "display": "inline-block",
-                                "fontWeight": "bold",
-                                "color": "#27ae60",
-                            },
-                        ),
-                        html.P(
-                            f"ความนิยม (ALSA): {card_data['ALSA']}",
-                            style={"display": "inline-block", "marginLeft": "20px"},
-                        ),
-                    ]
-                ),
-            ],
-            style={
-                "padding": "15px",
-                "border": "1px solid #ddd",
-                "borderRadius": "5px",
-                "backgroundColor": "#f9f9f9",
-            },
+        c = df[df["Name"] == searched_card].iloc[0]
+        card_info = html.B(
+            f"💎 {c['Name']} | {selected_wr}: {c[selected_wr]}% | IWD: {c['IWD']} | ALSA: {c['ALSA']}"
         )
 
-    # 1. กราฟเปรียบเทียบ WR vs ตาที่เล่น (The "Reliability" Plot)
+    # 2. กราฟ Reliability (Scatter)
     fig_sample = px.scatter(
         filtered_df,
         x=count_col,
@@ -241,48 +221,64 @@ def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color
         color="Rarity",
         hover_name="Name",
         size=count_col,
-        title=f"ความน่าเชื่อถือ: {selected_wr} เทียบกับ จำนวนครั้งที่พบ ({count_col})",
-        labels={count_col: "จำนวนตาที่พบการ์ด (Sample Size)", selected_wr: "Win Rate (%)"},
+        title=f"Reliability: {selected_wr} vs Sample Size",
     )
     if searched_card and searched_card in filtered_df["Name"].values:
-        target = filtered_df[filtered_df["Name"] == searched_card]
+        t = filtered_df[filtered_df["Name"] == searched_card]
         fig_sample.add_scatter(
-            x=target[count_col],
-            y=target[selected_wr],
-            mode="markers",
-            marker=dict(color="red", size=20, symbol="star"),
-            name="Selected Card",
+            x=t[count_col],
+            y=t[selected_wr],
+            marker=dict(color="red", size=15, symbol="star"),
+            name="Selected",
         )
-    # เพิ่มเส้นค่าเฉลี่ย Win Rate
-    avg_wr = filtered_df[selected_wr].mean()
-    fig_sample.add_hline(
-        y=avg_wr,
-        line_dash="dash",
-        annotation_text=f"Average {selected_wr}: {avg_wr:.2f}%",
+
+    # 3. กราฟสัดส่วนสี (Pie) - กราฟที่เพิ่มใหม่!
+    top_cards = filtered_df[filtered_df[selected_wr] > 54]  # กรองเฉพาะการ์ดที่เก่งๆ
+    fig_pie = px.pie(
+        top_cards, names="Color", title=f"สัดส่วนสีของการ์ดที่ {selected_wr} > 54%", hole=0.3
     )
 
-    # 2. Bar Chart
-    top_10 = filtered_df.nlargest(10, selected_wr)
+    # 4. กราฟ Top 10 (Bar)
     fig_bar = px.bar(
-        top_10,
+        filtered_df.nlargest(10, selected_wr),
         x=selected_wr,
         y="Name",
         orientation="h",
-        title=f"Top 10 การ์ดที่ {selected_wr} สูงสุด",
+        title=f"Top 10: {selected_wr}",
         color=selected_wr,
     )
     fig_bar.update_layout(yaxis={"categoryorder": "total ascending"})
 
-    # 3. Box Plot
+    # 5. กราฟ Impact (IWD Bar) - กราฟที่เพิ่มใหม่!
+    fig_iwd = px.bar(
+        filtered_df.nlargest(10, "IWD"),
+        x="IWD",
+        y="Name",
+        orientation="h",
+        title="Top 10 Impact (IWD)",
+        color="IWD",
+        color_continuous_scale="Viridis",
+    )
+    fig_iwd.update_layout(yaxis={"categoryorder": "total ascending"})
+
+    # 6. กราฟ Distribution (Box)
     fig_box = px.box(
         filtered_df,
         x="Rarity",
         y=selected_wr,
         color="Rarity",
-        title=f"การกระจายตัวของ {selected_wr}",
+        title="Win Rate Distribution by Rarity",
     )
 
-    return card_info, fig_sample, fig_bar, fig_box, wr_descriptions[selected_wr]
+    return (
+        card_info,
+        fig_sample,
+        fig_pie,
+        fig_bar,
+        fig_iwd,
+        fig_box,
+        wr_descriptions[selected_wr],
+    )
 
 
 if __name__ == "__main__":
