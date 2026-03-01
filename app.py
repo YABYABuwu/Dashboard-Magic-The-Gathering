@@ -46,6 +46,32 @@ app.layout = html.Div(
         html.H1(
             "MTG OTJ: Win Rate vs Game Count Analysis", style={"textAlign": "center"}
         ),
+        # ส่วนค้นหาการ์ดรายใบ (ฟีเจอร์ใหม่!)
+        html.Div(
+            [
+                html.Label(
+                    "🔍 ค้นหาการ์ดที่ต้องการดูรายละเอียด:",
+                    style={"fontWeight": "bold", "fontSize": "18px"},
+                ),
+                dcc.Dropdown(
+                    id="card-search-dropdown",
+                    options=[
+                        {"label": name, "value": name}
+                        for name in df["Name"].sort_values()
+                    ],
+                    placeholder="พิมพ์ชื่อการ์ด...",
+                    style={"marginTop": "10px"},
+                ),
+                html.Div(id="card-detail-display", style={"marginTop": "15px"}),
+            ],
+            style={
+                "padding": "20px",
+                "backgroundColor": "white",
+                "borderRadius": "10px",
+                "marginBottom": "20px",
+                "boxShadow": "0px 4px 6px rgba(0,0,0,0.1)",
+            },
+        ),
         # ส่วน Filter
         html.Div(
             [
