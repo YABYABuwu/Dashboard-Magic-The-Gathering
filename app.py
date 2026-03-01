@@ -170,24 +170,63 @@ app.layout = html.Div(
 
 @app.callback(
     [
+        Output("card-detail-display", "children"),
         Output("sample-size-plot", "figure"),
         Output("bar-chart", "figure"),
         Output("box-plot", "figure"),
         Output("wr-description-box", "children"),
     ],
     [
+        Input("card-search-dropdown", "value"),
         Input("wr-type-dropdown", "value"),
         Input("rarity-dropdown", "value"),
         Input("color-checklist", "value"),
     ],
 )
-def update_dashboard(selected_wr, selected_rarity, selected_color):
+def update_dashboard(searched_card, selected_wr, selected_rarity, selected_color):
     filtered_df = df[
         df["Rarity"].isin(selected_rarity) & df["Color"].isin(selected_color)
     ]
 
     # หาคอลัมน์ "จำนวนตา" ที่คู่กับ WR ที่เลือก
     count_col = count_mapping[selected_wr]
+    card_info = html.Div("กรุณาเลือกหรือค้นหาชื่อการ์ดเพื่อดูข้อมูลรายใบ", style={"color": "gray"})
+    if searched_card:
+        card_data = df[df["Name"] == searched_card].iloc[0]
+        card_info = html.Div(
+            [
+                html.H3(
+                    f"📊 รายละเอียด: {card_data['Name']}",
+                    style={"margin": "0", "color": "#2c3e50"},
+                ),
+                html.Div(
+                    [
+                        html.P(
+                            f"Rarity: {card_data['Rarity']} | Color: {card_data['Color']}",
+                            style={"display": "inline-block", "marginRight": "20px"},
+                        ),
+                        html.P(
+                            f"Win Rate ({selected_wr}): {card_data[selected_wr]}%",
+                            style={
+                                "display": "inline-block",
+                                "fontWeight": "bold",
+                                "color": "#27ae60",
+                            },
+                        ),
+                        html.P(
+                            f"ความนิยม (ALSA): {card_data['ALSA']}",
+                            style={"display": "inline-block", "marginLeft": "20px"},
+                        ),
+                    ]
+                ),
+            ],
+            style={
+                "padding": "15px",
+                "border": "1px solid #ddd",
+                "borderRadius": "5px",
+                "backgroundColor": "#f9f9f9",
+            },
+        )
 
     # 1. กราฟเปรียบเทียบ WR vs ตาที่เล่น (The "Reliability" Plot)
     fig_sample = px.scatter(
@@ -229,7 +268,7 @@ def update_dashboard(selected_wr, selected_rarity, selected_color):
         title=f"การกระจายตัวของ {selected_wr}",
     )
 
-    return fig_sample, fig_bar, fig_box, wr_descriptions[selected_wr]
+    return card_info, fig_sample, fig_bar, fig_box, wr_descriptions[selected_wr]
 
 
 if __name__ == "__main__":
